@@ -32,6 +32,19 @@ jobs:
           echo 'aW1wb3J0IHJlCgpGSUxFUyA9IFsKICAgICJMaW1lbGlnaHQvU3RyZWFtL1ZpZGVvRGVjb2RlclJlbmRlcmVyLm0iLAogICAgIkxpbWVsaWdodC9JbnB1dC9TdHJlYW1WaWV3Lm0iLAogICAgIkxpbWVsaWdodC9JbnB1dC9PblNjcmVlbkNvbnRyb2xzLm0iLAogICAgIkxpbWVsaWdodC9WaWV3Q29udHJvbGxlcnMvU1dSZXZlYWxWaWV3Q29udHJvbGxlci5tIiwKICAgICJMaW1lbGlnaHQvVmlld0NvbnRyb2xsZXJzL1N0cmVhbUZyYW1lVmlld0NvbnRyb2xsZXIubSIsCl0KCk5FV19BUEkgPSAiMjciCgoKZGVmIF9zY2FuKGxpbmVzLCBrLCBuKToKICAgIGRlcHRoID0gMAogICAgc3RhcnRlZCA9IEZhbHNlCiAgICBqID0gawogICAgd2hpbGUgaiA8IG46CiAgICAgICAgY29kZSA9IHJlLnN1YihyJyIoXFwufFteIlxcXSkqIicsICciIicsIGxpbmVzW2pdKQogICAgICAgIGNvZGUgPSByZS5zdWIociIvLy4qIiwgIiIsIGNvZGUpCiAgICAgICAgZm9yIGNoIGluIGNvZGU6CiAgICAgICAgICAgIGlmIGNoID09ICJ7IjoKICAgICAgICAgICAgICAgIGRlcHRoICs9IDEKICAgICAgICAgICAgICAgIHN0YXJ0ZWQgPSBUcnVlCiAgICAgICAgICAgIGVsaWYgY2ggPT0gIn0iOgogICAgICAgICAgICAgICAgZGVwdGggLT0gMQogICAgICAgIGlmIHN0YXJ0ZWQgYW5kIGRlcHRoIDw9IDA6CiAgICAgICAgICAgIGJyZWFrCiAgICAgICAgaiArPSAxCiAgICByZXR1cm4gagoKCmRlZiBzdHJpcF9ibG9ja3Mocyk6CiAgICBsaW5lcyA9IHMuc3BsaXQoIlxuIikKICAgIG4gPSBsZW4obGluZXMpCiAgICBvdXQgPSBbXQogICAgcmVtb3ZlZCA9IFtdCiAgICBrID0gMAogICAgd2hpbGUgayA8IG46CiAgICAgICAgbCA9IGxpbmVzW2tdCiAgICAgICAgaWYgcmUubWF0Y2gociJeXHMqaWYgXChAYXZhaWxhYmxlXChpT1MgIiArIE5FV19BUEksIGwpOgogICAgICAgICAgICBqID0gX3NjYW4obGluZXMsIGssIG4pCiAgICAgICAgICAgIHJlbW92ZWQuYXBwZW5kKChrICsgMSwgaiArIDEpKQogICAgICAgICAgICBrID0gaiArIDEKICAgICAgICAgICAgY29udGludWUKICAgICAgICBvdXQuYXBwZW5kKGwpCiAgICAgICAgayArPSAxCiAgICByZXR1cm4gIlxuIi5qb2luKG91dCksIHJlbW92ZWQKCgpkZWYgc3RyaXBfbWV0aG9kcyhzKToKICAgIGxpbmVzID0gcy5zcGxpdCgiXG4iKQogICAgbiA9IGxlbihsaW5lcykKICAgIG91dCA9IFtdCiAgICByZW1vdmVkID0gW10KICAgIGsgPSAwCiAgICB3aGlsZSBrIDwgbjoKICAgICAgICBsID0gbGluZXNba10KICAgICAgICBpZiByZS5tYXRjaChyIl5bLStdXHMqXCgiLCBsKSBhbmQgcmUuc2VhcmNoKHIiQVBJX0FWQUlMQUJMRVwoKGlvc3x0dm9zKVwoMjciLCBsKToKICAgICAgICAgICAgaiA9IF9zY2FuKGxpbmVzLCBrLCBuKQogICAgICAgICAgICByZW1vdmVkLmFwcGVuZCgoayArIDEsIGogKyAxKSkKICAgICAgICAgICAgayA9IGogKyAxCiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgb3V0LmFwcGVuZChsKQogICAgICAgIGsgKz0gMQogICAgcmV0dXJuICJcbiIuam9pbihvdXQpLCByZW1vdmVkCgoKZm9yIGYgaW4gRklMRVM6CiAgICBzID0gb3BlbihmLCBlbmNvZGluZz0idXRmLTgiKS5yZWFkKCkKICAgIHMsIHIxID0gc3RyaXBfYmxvY2tzKHMpCiAgICBzLCByMiA9IHN0cmlwX21ldGhvZHMocykKICAgIG9wZW4oZiwgInciLCBlbmNvZGluZz0idXRmLTgiKS53cml0ZShzKQogICAgcHJpbnQoZiwgImJsb2NrczoiLCByMSBvciAibm9uZSIsICJtZXRob2RzOiIsIHIyIG9yICJub25lIikK' | base64 -d > /tmp/patch_ml.py
           python3 /tmp/patch_ml.py
 
+      - name: 解除 App Store 局域网限制（允许手动添加公网域名主机）
+        working-directory: src
+        run: |
+          sed -i '' '/ENABLE_APP_STORE_RESTRICTIONS/d' Moonlight.xcodeproj/project.pbxproj
+          sed -i '' 's/CURRENT_PROJECT_VERSION = 1;/CURRENT_PROJECT_VERSION = 2;/g' Moonlight.xcodeproj/project.pbxproj
+          echo -n 'macro left: '; grep -c ENABLE_APP_STORE_RESTRICTIONS Moonlight.xcodeproj/project.pbxproj || true
+          grep -n 'CURRENT_PROJECT_VERSION' Moonlight.xcodeproj/project.pbxproj
+
+      - name: 验证补丁已生效（isProhibitedAddress 不再拦截）
+        working-directory: src
+        run: |
+          grep -c ENABLE_APP_STORE_RESTRICTIONS Limelight/Network/DiscoveryManager.m || true
+
       - name: 编译（不签名，包名改为 com.qiangqiang.moonlight）
         working-directory: src
         run: |
