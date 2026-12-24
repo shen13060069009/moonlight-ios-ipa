@@ -29,55 +29,7 @@ jobs:
       - name: 兼容补丁：移除仅 iOS 27 SDK 才有的 API 代码块（Xcode 16 SDK 编译用）
         working-directory: src
         run: |
-          cat > /tmp/patch_ml.py <<'PY'
-import re
-
-FILES = [
-    "Limelight/Stream/VideoDecoderRenderer.m",
-    "Limelight/Input/StreamView.m",
-    "Limelight/Input/OnScreenControls.m",
-    "Limelight/ViewControllers/SWRevealViewController.m",
-]
-
-
-def strip_blocks(s):
-    lines = s.split("\n")
-    n = len(lines)
-    out = []
-    removed = []
-    k = 0
-    while k < n:
-        l = lines[k]
-        if re.match(r"^\s*if \(@available\(iOS 27", l):
-            depth = 0
-            started = False
-            j = k
-            while j < n:
-                code = re.sub(r'"(\\.|[^"\\])*"', '""', lines[j])
-                code = re.sub(r"//.*", "", code)
-                for ch in code:
-                    if ch == "{":
-                        depth += 1
-                        started = True
-                    elif ch == "}":
-                        depth -= 1
-                if started and depth <= 0:
-                    break
-                j += 1
-            removed.append((k + 1, j + 1))
-            k = j + 1
-            continue
-        out.append(l)
-        k += 1
-    return "\n".join(out), removed
-
-
-for f in FILES:
-    s = open(f, encoding="utf-8").read()
-    s2, removed = strip_blocks(s)
-    open(f, "w", encoding="utf-8").write(s2)
-    print(f, "blocks removed:", removed if removed else "none")
-PY
+          echo 'aW1wb3J0IHJlCgpGSUxFUyA9IFsKICAgICJMaW1lbGlnaHQvU3RyZWFtL1ZpZGVvRGVjb2RlclJlbmRlcmVyLm0iLAogICAgIkxpbWVsaWdodC9JbnB1dC9TdHJlYW1WaWV3Lm0iLAogICAgIkxpbWVsaWdodC9JbnB1dC9PblNjcmVlbkNvbnRyb2xzLm0iLAogICAgIkxpbWVsaWdodC9WaWV3Q29udHJvbGxlcnMvU1dSZXZlYWxWaWV3Q29udHJvbGxlci5tIiwKXQoKCmRlZiBzdHJpcF9ibG9ja3Mocyk6CiAgICBsaW5lcyA9IHMuc3BsaXQoIlxuIikKICAgIG4gPSBsZW4obGluZXMpCiAgICBvdXQgPSBbXQogICAgcmVtb3ZlZCA9IFtdCiAgICBrID0gMAogICAgd2hpbGUgayA8IG46CiAgICAgICAgbCA9IGxpbmVzW2tdCiAgICAgICAgaWYgcmUubWF0Y2gociJeXHMqaWYgXChAYXZhaWxhYmxlXChpT1MgMjciLCBsKToKICAgICAgICAgICAgZGVwdGggPSAwCiAgICAgICAgICAgIHN0YXJ0ZWQgPSBGYWxzZQogICAgICAgICAgICBqID0gawogICAgICAgICAgICB3aGlsZSBqIDwgbjoKICAgICAgICAgICAgICAgIGNvZGUgPSByZS5zdWIociciKFxcLnxbXiJcXF0pKiInLCAnIiInLCBsaW5lc1tqXSkKICAgICAgICAgICAgICAgIGNvZGUgPSByZS5zdWIociIvLy4qIiwgIiIsIGNvZGUpCiAgICAgICAgICAgICAgICBmb3IgY2ggaW4gY29kZToKICAgICAgICAgICAgICAgICAgICBpZiBjaCA9PSAieyI6CiAgICAgICAgICAgICAgICAgICAgICAgIGRlcHRoICs9IDEKICAgICAgICAgICAgICAgICAgICAgICAgc3RhcnRlZCA9IFRydWUKICAgICAgICAgICAgICAgICAgICBlbGlmIGNoID09ICJ9IjoKICAgICAgICAgICAgICAgICAgICAgICAgZGVwdGggLT0gMQogICAgICAgICAgICAgICAgaWYgc3RhcnRlZCBhbmQgZGVwdGggPD0gMDoKICAgICAgICAgICAgICAgICAgICBicmVhawogICAgICAgICAgICAgICAgaiArPSAxCiAgICAgICAgICAgIHJlbW92ZWQuYXBwZW5kKChrICsgMSwgaiArIDEpKQogICAgICAgICAgICBrID0gaiArIDEKICAgICAgICAgICAgY29udGludWUKICAgICAgICBvdXQuYXBwZW5kKGwpCiAgICAgICAgayArPSAxCiAgICByZXR1cm4gIlxuIi5qb2luKG91dCksIHJlbW92ZWQKCgpmb3IgZiBpbiBGSUxFUzoKICAgIHMgPSBvcGVuKGYsIGVuY29kaW5nPSJ1dGYtOCIpLnJlYWQoKQogICAgczIsIHJlbW92ZWQgPSBzdHJpcF9ibG9ja3MocykKICAgIG9wZW4oZiwgInciLCBlbmNvZGluZz0idXRmLTgiKS53cml0ZShzMikKICAgIHByaW50KGYsICJibG9ja3MgcmVtb3ZlZDoiLCByZW1vdmVkIGlmIHJlbW92ZWQgZWxzZSAibm9uZSIpCg==' | base64 -d > /tmp/patch_ml.py
           python3 /tmp/patch_ml.py
 
       - name: 编译（不签名，包名改为 com.qiangqiang.moonlight）
