@@ -1,0 +1,69 @@
+name: build-moonlight-ipa
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: 拉取 Moonlight iOS 官方源码（含子模块）
+        uses: actions/checkout@v4
+        with:
+          repository: moonlight-stream/moonlight-ios
+          ref: master
+          submodules: recursive
+          path: src
+
+      - name: 查看 Xcode 版本
+        run: xcodebuild -version
+
+      - name: 下载预编译依赖（ffmpeg / opus / moonlight-common）
+        working-directory: src
+        run: python3 setup-deps.py
+
+      - name: 编译（不签名，包名改为 com.qiangqiang.moonlight）
+        working-directory: src
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Moonlight.xcodeproj \
+            -scheme Moonlight \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PRODUCT_BUNDLE_IDENTIFIER=com.qiangqiang.moonlight \
+            build 2>&1 | tee build.log | tail -n 120
+
+      - name: 打包成 ipa
+        working-directory: src
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/Moonlight.app"
+          ls -la "$APP_PATH"
+          echo "---- Info.plist 关键项 ----"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleName" "$APP_PATH/Info.plist" || true
+          mkdir -p Payload
+          rm -rf Payload/Moonlight.app
+          cp -R "$APP_PATH" Payload/
+          zip -qry Moonlight.ipa Payload
+          ls -lh Moonlight.ipa
+          unzip -l Moonlight.ipa | head -n 25
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: Moonlight-ipa
+          path: src/Moonlight.ipa
+          if-no-files-found: error
