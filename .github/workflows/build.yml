@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: macos-15
     timeout-minutes: 45
 
     steps:
@@ -26,10 +26,23 @@ jobs:
         working-directory: src
         run: python3 setup-deps.py
 
+      - name: 兼容补丁：去掉 iOS 27 才有的 UIWindowScene displayLink（Xcode 16 SDK 无此接口）
+        working-directory: src
+        run: |
+          python3 - <<'PY'
+          p = "Limelight/Stream/VideoDecoderRenderer.m"
+          s = open(p, encoding="utf-8").read()
+          a = s.index("    if (@available(iOS 27.0, tvOS 27.0, *)) {")
+          b = s.index("    return [CADisplayLink displayLinkWithTarget", a)
+          s = s[:a] + s[b:]
+          open(p, "w", encoding="utf-8").write(s)
+          print("patched, removed", b - a, "chars")
+          PY
+
       - name: 编译（不签名，包名改为 com.qiangqiang.moonlight）
         working-directory: src
         run: |
-          set -o pipefail
+          set +e
           xcodebuild \
             -project Moonlight.xcodeproj \
             -scheme Moonlight \
@@ -41,7 +54,14 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             PRODUCT_BUNDLE_IDENTIFIER=com.qiangqiang.moonlight \
-            build 2>&1 | tee build.log | tail -n 120
+            build > build.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "==== 编译失败，错误汇总 ===="
+            grep -n "error:" build.log | head -n 40
+            exit $rc
+          fi
+          tail -n 15 build.log
 
       - name: 打包成 ipa
         working-directory: src
